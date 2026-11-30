@@ -1,6 +1,7 @@
 <script lang="ts">
-    import { afterNavigate } from '$app/navigation';
     import { page } from '$app/state';
+    import { resolve } from '$app/paths';
+    import type { RouteId } from '$app/types';
     import Page from '#lib/components/Page.svelte';
     import type { Snippet } from 'svelte';
 
@@ -10,8 +11,10 @@
 
     let { children }: Props = $props();
 
-    type SidebarLink = { href: string; label: string };
-    type SidebarItem = SidebarLink & { subsections?: SidebarLink[] };
+    type AboutRoute = Extract<RouteId, '/about' | `/about/${string}`>;
+    type SidebarLink = { href: AboutRoute; label: string };
+    type Subsection = { href: `#${string}`; label: string };
+    type SidebarItem = SidebarLink & { subsections?: Subsection[] };
 
     const aboutLinks: SidebarItem[] = [
         { href: '/about', label: 'About' },
@@ -21,7 +24,7 @@
             subsections: [
                 { href: '#observatories', label: 'Observatories' },
                 { href: '#schedules', label: 'Schedules' },
-                { href: '#units', label: 'Units  & Conventions' },
+                { href: '#units', label: 'Units & Conventions' },
             ],
         },
         { href: '/about/data-ingestion', label: 'Data Ingestion' },
@@ -38,20 +41,12 @@
         { href: '/about/contributing', label: 'Contributing' },
     ];
 
-    const normalizePath = (path: string) => (path.endsWith('/') && path.length > 1 ? path.slice(0, -1) : path);
-
-    let currentPath = $state(normalizePath(page.url.pathname));
-
-    afterNavigate(({ shallow, type }) => {
-        if (shallow && type === 'goto') return;
-
-        currentPath = normalizePath(page.url.pathname);
-    });
+    let activeLink = $derived(page.route.id);
 </script>
 
 <Page showMenu={true}>
     {#snippet menu()}
-        <div class="sticky top-4 self-start drawer drawer-open lg:mt-16">
+        <div data-testid="about-sidebar" class="sticky top-4 self-start drawer drawer-open lg:mt-16">
             <input id="about-drawer" type="checkbox" class="drawer-toggle" />
             <div class="drawer-content z-10 w-full">
                 <label for="about-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
@@ -60,16 +55,16 @@
                         <li class="first:border-t last:border-b border-base-300/70 w-full">
                             <a
                                 data-sveltekit-preload-data="tap"
-                                href={link.href}
-                                class={currentPath === normalizePath(link.href) ? 'active font-semibold border-l-4 border-nasa-blue' : ''}
+                                href={resolve(link.href)}
+                                class={activeLink === link.href ? 'active font-semibold border-l-4 border-nasa-blue' : ''}
                             >
                                 {link.label}
                             </a>
-                            {#if link.subsections && currentPath === normalizePath(link.href)}
+                            {#if link.subsections && activeLink === link.href}
                                 <ul class="w-full divide-y divide-base-300/70">
                                     {#each link.subsections as subsection}
                                         <li class="first:border-t border-base-300/70">
-                                            <a href={link.href + subsection.href} class="text-[.95rem] pl-4">
+                                            <a href={`${resolve(link.href)}${subsection.href}`} class="text-[.95rem] pl-4">
                                                 {subsection.label}
                                             </a>
                                         </li>

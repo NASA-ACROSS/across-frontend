@@ -130,6 +130,7 @@ out
 
 # Sveltekit local files
 .svelte-kit/
+.svelte-kit*
 
 # Sveltekit production build files
 build/

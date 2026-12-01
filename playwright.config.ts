@@ -8,17 +8,45 @@ import { defineConfig } from '@playwright/test';
 // add more tests and test targets.
 process.loadEnvFile('.env.test');
 
+const outputMode = Number(process.env.DEBUG) ? 'pipe' : 'ignore';
+const output = {
+    stdout: outputMode,
+    stderr: outputMode,
+} as const;
+
 export default defineConfig({
     globalSetup: './tests/integration/globalSetup.ts',
-    webServer: {
-        command: 'npm run build  && npm run preview',
-        port: 4173,
-        stdout: Number(process.env.DEBUG) ? 'pipe' : 'ignore',
-        stderr: Number(process.env.DEBUG) ? 'pipe' : 'ignore',
-    },
+    webServer: [
+        {
+            command: 'npm run build  && npm run preview',
+            port: 4173,
+            ...output,
+        },
+        {
+            command: 'npm run build  && PORT=4174 node .svelte-kit-base-path/build',
+            port: 4174,
+            env: {
+                BASE_PATH: '/across/app',
+                KIT_OUT_DIR: '.svelte-kit-base-path',
+            },
+            ...output,
+        },
+    ],
     testDir: 'tests',
     testMatch: /(.+\.)?(test|spec)\.[jt]s/,
     fullyParallel: true,
     // Fail the build on CI if you accidentally left test.only in the source code.
     forbidOnly: !!process.env.CI,
+    projects: [
+        {
+            name: 'root',
+            testIgnore: '**/integration/base-path/**',
+            use: { baseURL: 'http://localhost:4173' },
+        },
+        {
+            name: 'base-path',
+            testMatch: '**/integration/base-path/**',
+            use: { baseURL: 'http://localhost:4174' },
+        },
+    ],
 });

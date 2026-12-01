@@ -1,5 +1,6 @@
 <script>
     import Section from '#lib/components/Section.svelte';
+    import { resolve } from '$app/paths';
 </script>
 
 <Section title="Contributing">
@@ -17,7 +18,7 @@
     <div class="border-t border-base-300 pt-3">
         <p class="leading-relaxed">
             This project and everyone participating in it is governed by the <a
-                href="/docs/code-of-conduct"
+                href={resolve('/about/code-of-conduct')}
                 class="text-blue-600 hover:underline">ACROSS Code of Conduct</a
             >. By participating, you are expected to uphold this code. Please report unacceptable behavior to the product team.
         </p>

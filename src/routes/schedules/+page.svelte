@@ -2,6 +2,7 @@
     import { onMount } from 'svelte';
     import { browser } from '$app/env';
     import { page } from '$app/state';
+    import { resolve } from '$app/paths';
     import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
     import Page from '#lib/components/Page.svelte';
     import Section from '#lib/components/Section.svelte';
@@ -242,10 +243,10 @@
     <Section>
         <div class="lg:w-5/6 xl:w-3/4 self-center">
             <p class="text-sm text-gray-500 mb-4 italic">
-                Note: These results show the most up-to-date versions of schedules. To view all schedule history, visit the <a
-                    href="/schedules/history"
-                    class="link link-primary">/schedules/history</a
-                > page (work in progress).
+                Note: These results show the most up-to-date versions of schedules. The history of all schedules is currently only available
+                through the API <a href={`${data.apiDocsUrl}/#tag/Schedule/operation/get_schedules_history`} class="link link-primary"
+                    >documentation</a
+                >.
             </p>
             <div data-testid="schedule-filters" class="bg-base-200 p-4 mb-6 w-full">
                 <div class="flex justify-between">
@@ -543,7 +544,7 @@
                                     </td>
                                 {/each}
                                 <td>
-                                    <ArrowButton href="/observations?schedule_ids={schedule.id}" />
+                                    <ArrowButton href={resolve(`/observations?schedule_ids=${schedule.id}`)} />
                                 </td>
                             </tr>
                         {/each}

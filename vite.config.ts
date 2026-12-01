@@ -4,7 +4,9 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
 import tailwindcss from '@tailwindcss/vite';
 
-const base_path = (process.env.BASE_PATH || '').replace(/^\//, '');
+const basePath = (process.env.BASE_PATH || '').replace(/^\//, '');
+// Lets integration tests run a second build without overwriting the default one.
+const kitOutDir = process.env.KIT_OUT_DIR;
 
 export default defineConfig({
     plugins: [
@@ -15,16 +17,17 @@ export default defineConfig({
             paths: {
                 relative: false,
                 // base_path must exist since path must be relative and not have a trailing slash.
-                base: base_path ? `/${base_path}` : '',
+                base: basePath ? `/${basePath}` : '',
             },
             // adapter-auto only supports some environments, see https://kit.svelte.dev/docs/adapter-auto for a list.
             // If your environment is not supported or you settled on a specific environment, switch out the adapter.
             // See https://kit.svelte.dev/docs/adapters for more information about adapters.
-            adapter: adapter(),
+            adapter: adapter(kitOutDir ? { out: `${kitOutDir}/build` } : undefined),
 
             // poll every minute checking for new version, fixes buggy navigation see: https://kit.svelte.dev/docs/configuration#version
             version: { pollInterval: 60000 },
             csrf: { trustedOrigins: ['https://science-dev.data.nasa.gov', 'https://science.data.nasa.gov'] },
+            outDir: kitOutDir,
         }),
         tailwindcss(),
     ],

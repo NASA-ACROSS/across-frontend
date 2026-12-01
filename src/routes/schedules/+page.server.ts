@@ -6,6 +6,7 @@ import type { Schedule } from '#lib/types/across/Schedule.js';
 import { PUBLIC_CONFIG } from '#config/config.public.js';
 import { callApi } from '#lib/utils/across/callApi.js';
 import { isHttpError } from '@sveltejs/kit';
+import { CONFIG } from '#config';
 
 type ScheduleQueryParams = {
     external_id?: string | null;
@@ -101,6 +102,7 @@ export async function load({ url, fetch }: RequestEvent) {
             queryParams,
             urlColumns,
             telescopes,
+            apiDocsUrl: CONFIG.ACROSS_SERVER_DOCS_URL,
             totalCount: resultTotalCount,
         };
     } catch (err) {
@@ -113,6 +115,7 @@ export async function load({ url, fetch }: RequestEvent) {
                 totalPages: 1,
                 queryParams: {} as ScheduleQueryParams,
                 urlColumns: [],
+                apiDocsUrl: CONFIG.ACROSS_SERVER_DOCS_URL,
                 error: knownError || err.body.message,
                 errorId: err.body.errorId,
                 code: err.body.code,

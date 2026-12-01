@@ -1,4 +1,5 @@
 <script>
+    import { resolve } from '$app/paths';
     import ArrowButton from '#lib/components/ArrowButton.svelte';
     import Section from '#lib/components/Section.svelte';
 </script>
@@ -54,7 +55,7 @@
                 <p class="font-semibold mb-1">Ingestion Status</p>
                 <p>View the most up-to-date statuses for all active ingestion tasks across all supported missions.</p>
             </div>
-            <ArrowButton href="/ingestion-status">View Status</ArrowButton>
+            <ArrowButton href={resolve('/ingestion-status')}>View Status</ArrowButton>
         </div>
     </div>
 </Section>

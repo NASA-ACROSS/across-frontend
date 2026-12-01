@@ -1,4 +1,5 @@
 <script>
+    import { resolve } from '$app/paths';
     import Section from '#lib/components/Section.svelte';
 </script>
 
@@ -17,7 +18,7 @@
             <div class="border-l-4 border-primary pl-6 space-y-8">
                 <Section title="Visibility Calculator" id="visibility-calculator">
                     {#snippet buttons()}
-                        <a href="/visibility-calculator" class="btn btn-sm btn-outline btn-primary">
+                        <a href={resolve('/visibility-calculator')} class="btn btn-sm btn-outline btn-primary">
                             <i class="bx bx-globe"></i>
                             Open Visibility Calculator
                         </a>
@@ -79,7 +80,7 @@
 
                         <Section title="Schedules">
                             {#snippet buttons()}
-                                <a href="/schedules" class="btn btn-sm btn-outline btn-primary">
+                                <a href={resolve('/schedules')} class="btn btn-sm btn-outline btn-primary">
                                     <i class="bx bx-calendar"></i>
                                     Browse Schedules
                                 </a>
@@ -105,7 +106,7 @@
 
                         <Section title="Observations">
                             {#snippet buttons()}
-                                <a href="/observations" class="btn btn-sm btn-outline btn-primary">
+                                <a href={resolve('/observations')} class="btn btn-sm btn-outline btn-primary">
                                     <i class="bx bx-calendar"></i>
                                     Browse Observations
                                 </a>

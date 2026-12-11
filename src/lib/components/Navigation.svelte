@@ -1,3 +1,4 @@
+
 <script lang="ts">
     import { asset, resolve } from '$app/paths';
     import { page } from '$app/state';
@@ -7,7 +8,13 @@
     import MobileHeader from './MobileHeader.svelte';
     import NavHeader from './NavHeader.svelte';
     import NavLink from './NavLink.svelte';
+    import { buildStarLoginUrl } from '#lib/utils/auth/starLogin.js';
 
+        // PKCE verifier/state must be fresh per login attempt, so build the URL on mount
+        let starLoginUrl = $state('');
+        $effect(() => {
+            buildStarLoginUrl().then((url) => (starLoginUrl = url));
+    });
     interface Props {
         navItems: Header[];
         user: UserCredentialsCookie | undefined;
@@ -84,34 +91,14 @@
 
                 <ul class="menu dropdown-content bg-primary rounded-box z-1 mt-3 w-52 p-2 shadow text-primary-content">
                     {#if user}
-                        <NavLink
-                            link={{
-                                id: 'profile',
-                                label: 'Profile',
-                                href: resolve('user/profile'),
-                            }}
-                        />
+                        <NavLink link={{ id: 'profile', label: 'Profile', href: resolve('user/profile') }} />
 
                         <div class="hover:bg-accent hover:text-primary">
-                            <NavLink
-                                link={{
-                                    id: 'logout',
-                                    label: 'Logout',
-                                    href: resolve('user/logout'),
-                                    reload: true,
-                                }}
-                            />
+                            <NavLink link={{ id: 'logout', label: 'Logout', href: resolve('user/logout'), reload: true }} />
                         </div>
                     {:else}
-                        <NavLink
-                            link={{
-                                id: 'register',
-                                label: 'Create Account',
-                                href: resolve('user/register'),
-                            }}
-                        />
-
-                        <NavLink link={{ id: 'login', label: 'Login', href: resolve('user/login') }} />
+                        <NavLink link={{ id: 'register', label: 'Create Account', href: starLoginUrl }} />
+                        <NavLink link={{ id: 'login', label: 'Login', href: starLoginUrl }} />
                     {/if}
                 </ul>
             </div>

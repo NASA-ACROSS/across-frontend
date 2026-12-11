@@ -9,6 +9,10 @@ import {
     PUBLIC_DEFAULT_LOG_LEVEL,
     PUBLIC_PRETTY_LOGS,
     PUBLIC_DEFAULT_PAGE_LIMIT,
+    PUBLIC_STAR_URL,
+    PUBLIC_STAR_REALM,
+    PUBLIC_STAR_CLIENT_ID,
+    PUBLIC_STAR_REDIRECT_URI,
 } from '$app/env/public';
 
 import { type Level } from 'pino';
@@ -44,6 +48,11 @@ class PublicConfiguration {
     public PRETTY_LOGS: number = PUBLIC_PRETTY_LOGS ? parseInt(PUBLIC_PRETTY_LOGS) : 0;
 
     public DEFAULT_PAGE_LIMIT: number = PUBLIC_DEFAULT_PAGE_LIMIT ? Number(PUBLIC_DEFAULT_PAGE_LIMIT) : 100;
+
+    public STAR_URL: string = PUBLIC_STAR_URL || 'https://auth.sciencecloud.nasa.gov';
+    public STAR_REALM: string = PUBLIC_STAR_REALM || 'across';
+    public STAR_CLIENT_ID: string = PUBLIC_STAR_CLIENT_ID || 'local-across';
+    public STAR_REDIRECT_URI: string = PUBLIC_STAR_REDIRECT_URI || 'http://localhost:5173/auth/callback';
 }
 
 export const PUBLIC_CONFIG = new PublicConfiguration();

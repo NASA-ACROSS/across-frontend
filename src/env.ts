@@ -22,4 +22,8 @@ export const variables = defineEnvVars({
     AWS_REGION: { schema: (input) => input ?? '' },
     AWS_PROFILE: { schema: (input) => input ?? '' },
     BUILD_ENV: { schema: (input) => input ?? '' },
+    PUBLIC_STAR_URL: { public: true, static: true },
+    PUBLIC_STAR_REALM: { public: true, static: true },
+    PUBLIC_STAR_CLIENT_ID: { public: true, static: true },
+    PUBLIC_STAR_REDIRECT_URI: { public: true, static: true },
 });

@@ -8,7 +8,7 @@ export default tsEslint.config(
     // top level ignores
     // https://github.com/eslint/eslint/discussions/18304 lol
     {
-        ignores: ['static', '.svelte-kit', 'build'],
+        ignores: ['static', '.svelte-kit', '.svelte-kit-base-path', 'build'],
     },
 
     // Load predefined config

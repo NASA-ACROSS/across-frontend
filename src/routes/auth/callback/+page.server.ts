@@ -31,37 +31,35 @@ export const load: PageServerLoad = async ({ url, fetch, cookies }) => {
     const verifier = cookies.get(STAR_CODE_VERIFIER_COOKIE);
 
     if (!code || !state || !expectedState || !verifier || state !== expectedState) {
-        error(400, 'Invalid or expired login callback', {errorId: 'missing-parameters', code: httpCodes["400"]
-        });
+        error(400, 'Invalid or expired login callback', { errorId: 'missing-parameters', code: httpCodes['400'] });
     }
 
-    const tokenRes = await fetch(
-        `${PUBLIC_CONFIG.STAR_URL}/realms/${PUBLIC_CONFIG.STAR_REALM}/protocol/openid-connect/token`,
-        {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams({
-                grant_type: 'authorization_code',
-                client_id: PUBLIC_CONFIG.STAR_CLIENT_ID,
-                redirect_uri: PUBLIC_CONFIG.STAR_REDIRECT_URI,
-                code,
-                code_verifier: verifier,
-            }),
-        }
-    );
+    const tokenRes = await fetch(`${PUBLIC_CONFIG.STAR_URL}/realms/${PUBLIC_CONFIG.STAR_REALM}/protocol/openid-connect/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+            grant_type: 'authorization_code',
+            client_id: PUBLIC_CONFIG.STAR_CLIENT_ID,
+            redirect_uri: PUBLIC_CONFIG.STAR_REDIRECT_URI,
+            code,
+            code_verifier: verifier,
+        }),
+    });
     if (!tokenRes.ok) {
-        console.error("Keycloak token exchange failed:", await tokenRes.text());
-        error(502, 'Keycloak token exchange failed', {errorId: 'keycloak-token-exchange-failed', code: httpCodes["502"]});
+        console.error('Keycloak token exchange failed:', await tokenRes.text());
+        error(502, 'Keycloak token exchange failed', { errorId: 'keycloak-token-exchange-failed', code: httpCodes['502'] });
     }
-    const tokens = await tokenRes.json();
+    const tokens = (await tokenRes.json()) as { access_token: string; id_token: string; refresh_token: string };
 
     cookies.delete(STAR_CODE_VERIFIER_COOKIE, { path: '/' });
     cookies.delete(STAR_STATE_COOKIE, { path: '/' });
 
-    console.log("Tokens received:", tokens);
+    console.log('Tokens received:', tokens);
     // TODO: exchange `tokens` for ACROSS tokens via the across-server and set
     // USER_TOKENS_COOKIE_NAME / USER_INFO_COOKIE_NAME like the magic-link flow
-    await SetCookie(cookies, PUBLIC_CONFIG.USER_INFO_COOKIE_NAME, tokens);
+    await SetCookie(cookies, PUBLIC_CONFIG.USER_REFRESH_TOKEN_COOKIE_NAME, tokens.refresh_token);
+    await SetCookie(cookies, PUBLIC_CONFIG.USER_ID_TOKEN_COOKIE_NAME, tokens.id_token);
+    await SetCookie(cookies, PUBLIC_CONFIG.USER_ACCESS_TOKEN_COOKIE_NAME, tokens.access_token);
 
     redirect(303, resolve('/'));
 };

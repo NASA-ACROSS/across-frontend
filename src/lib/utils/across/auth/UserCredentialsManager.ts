@@ -16,7 +16,7 @@ export class UserCredentialsManager {
         if (refreshed) {
             // if the tokens were refreshed, update the cookie with the new tokens
             logger.debug('Access token was refreshed; updating cookie with new tokens');
-            await this.SetCookie(cookies, PUBLIC_CONFIG.USER_TOKENS_COOKIE_NAME, { access_token, refresh_token });
+            await this.SetCookie(cookies, PUBLIC_CONFIG.USER_INFO_COOKIE_NAME, { access_token, refresh_token });
         }
 
         return access_token;
@@ -63,12 +63,13 @@ export class UserCredentialsManager {
         // we are only setting the tokens cookie here since
         // the user info cookie is set in the login-verify page
         // after fetching user information from the API
-        await this.SetCookie(cookies, PUBLIC_CONFIG.USER_TOKENS_COOKIE_NAME, sessionCookie, rememberMe);
+        await this.SetCookie(cookies, PUBLIC_CONFIG.USER_INFO_COOKIE_NAME, sessionCookie, rememberMe);
 
         return decodedToken.sub;
     }
 
     public static async SetCookie<T>(cookies: Cookies, cookieName: string, cookie: T, rememberMe?: boolean) {
+        console.log("SET COOKIE FUNCTION CALLED WITH COOKIE:", cookie);
         const encrypted = await aesGcmEncrypt(JSON.stringify(cookie), webserverCredentialsManager.secret);
 
         const cookieOptions: SerializeOptions & { path: string } = {

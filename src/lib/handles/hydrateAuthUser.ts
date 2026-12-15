@@ -9,19 +9,18 @@ export async function hydrateAuthUser(event: RequestEvent) {
     // clear defaults every request
     event.locals.user = undefined;
     event.locals.tokens = undefined;
-
+    console.log("hydrateAuthUser called. Initial event.locals:", event.locals);
     try {
-        const [accessToken, refreshToken, user] = await Promise.all([
-            decryptCookie<string>(event.cookies, PUBLIC_CONFIG.USER_ACCESS_TOKEN_COOKIE_NAME),
-            decryptCookie<string>(event.cookies, PUBLIC_CONFIG.USER_REFRESH_TOKEN_COOKIE_NAME),
-            decryptCookie<UserCredentialsCookie>(event.cookies, PUBLIC_CONFIG.USER_INFO_COOKIE_NAME),
-        ]);
-        if (!event.locals.tokens) event.locals.tokens = {};
-
-        if (accessToken) event.locals.tokens.access_token = accessToken;
-        if (refreshToken) event.locals.tokens.refresh_token = refreshToken;
-        if (user) event.locals.user = user;
+       const user = await decryptCookie<UserCredentialsCookie>(event.cookies, PUBLIC_CONFIG.USER_INFO_COOKIE_NAME);
+        console.log("Decrypted user from cookie:", user);
+        if (user) {
+            event.locals.user = user;
+            if (user.access_token || user.refresh_token) {
+                event.locals.tokens = { access_token: user.access_token, refresh_token: user.refresh_token };
+            }
+        }
     } catch (err: unknown) {
+        console.log("Error during hydrateAuthUser:", err);
         logger.error({ err }, 'hydrateAuth failed, clearing auth cookies to prevent further issues.');
         clearAuth(event);
     }

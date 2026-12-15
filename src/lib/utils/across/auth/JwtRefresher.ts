@@ -19,6 +19,7 @@ export class JwtRefresher {
      */
     public static async GetTokens(fetch: typeof globalThis.fetch, currentTokens?: Partial<Tokens>): Promise<RefreshedTokens> {
         // if tokens exists, check if access is expired
+        console.log("JWTRefresher: GetTokens called with currentTokens:", currentTokens);
         if (currentTokens?.access_token && !this.IsExpired(currentTokens.access_token)) {
             return {
                 access_token: currentTokens.access_token,

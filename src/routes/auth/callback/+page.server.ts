@@ -7,23 +7,26 @@ import { aesGcmEncrypt } from '#lib/utils/crypto/crypto-aes-gcm.ts';
 import { webserverCredentialsManager } from '#lib/utils/across/auth/WebserverCredentialsManager.ts';
 import type { SerializeOptions } from 'cookie';
 import httpCodes from '#lib/utils/HttpCodes.ts';
-async function SetCookie<T>(cookies: Cookies, cookieName: string, cookie: T, rememberMe?: boolean) {
-    const encrypted = await aesGcmEncrypt(JSON.stringify(cookie), webserverCredentialsManager.secret);
+import { UserCredentialsManager } from '#lib/utils/across/auth/UserCredentialsManager.js';
+import { jwtDecode } from 'jwt-decode';
+import type { UserCredentialsCookie } from '#lib/types/User/UserCredentialsCookie.js';
+// async function SetCookie<T>(cookies: Cookies, cookieName: string, cookie: T, rememberMe?: boolean) {
+//     const encrypted = await aesGcmEncrypt(JSON.stringify(cookie), webserverCredentialsManager.secret);
 
-    const cookieOptions: SerializeOptions & { path: string } = {
-        path: '/',
-        sameSite: true,
-        secure: true,
-        httpOnly: true,
-    };
+//     const cookieOptions: SerializeOptions & { path: string } = {
+//         path: '/',
+//         sameSite: true,
+//         secure: true,
+//         httpOnly: true,
+//     };
 
-    if (rememberMe) {
-        const ONE_YEAR_IN_MS = 31536000;
-        cookieOptions.maxAge = ONE_YEAR_IN_MS;
-    }
+//     if (rememberMe) {
+//         const ONE_YEAR_IN_MS = 31536000;
+//         cookieOptions.maxAge = ONE_YEAR_IN_MS;
+//     }
 
-    cookies.set(cookieName, encrypted, cookieOptions);
-}
+//     cookies.set(cookieName, encrypted, cookieOptions);
+// }
 export const load: PageServerLoad = async ({ url, fetch, cookies }) => {
     const code = url.searchParams.get('code');
     const state = url.searchParams.get('state');
@@ -57,7 +60,26 @@ export const load: PageServerLoad = async ({ url, fetch, cookies }) => {
     console.log('Tokens received:', tokens);
     // TODO: exchange `tokens` for ACROSS tokens via the across-server and set
     // USER_TOKENS_COOKIE_NAME / USER_INFO_COOKIE_NAME like the magic-link flow
-    await SetCookie(cookies, PUBLIC_CONFIG.USER_INFO_COOKIE_NAME, tokens.refresh_token);
+    const idToken = jwtDecode<{
+        sub: string;
+        given_name: string;
+        family_name: string;
+        preferred_username: string;
+        email: string;
+    }>(tokens.id_token);
+
+    const sessionUser: UserCredentialsCookie = {
+        id: idToken.sub,
+        first_name: idToken.given_name,
+        last_name: idToken.family_name,
+        username: idToken.preferred_username,
+        email: idToken.email,
+        access_token: tokens.access_token,
+        refresh_token: tokens.refresh_token,
+        rememberMe: false,
+        message: '',
+    };
+    await UserCredentialsManager.SetCookie(cookies, PUBLIC_CONFIG.USER_INFO_COOKIE_NAME, sessionUser);
     // await SetCookie(cookies, PUBLIC_CONFIG.USER_REFRESH_TOKEN_COOKIE_NAME, tokens.refresh_token);
     // await SetCookie(cookies, PUBLIC_CONFIG.USER_ID_TOKEN_COOKIE_NAME, tokens.id_token);
     // await SetCookie(cookies, PUBLIC_CONFIG.USER_ACCESS_TOKEN_COOKIE_NAME, tokens.access_token);

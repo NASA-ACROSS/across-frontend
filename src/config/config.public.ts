@@ -43,10 +43,10 @@ class PublicConfiguration {
 
     // public USER_TOKENS_COOKIE_NAME: string = 'user-tokens';
     public USER_INFO_COOKIE_NAME: string = 'user-info';
-    public USER_TOKENS_COOKIE_NAME: string = 'user-tokens';
-    public USER_ACCESS_TOKEN_COOKIE_NAME: string = 'keycloak-access-token';
-    public USER_ID_TOKEN_COOKIE_NAME: string = 'keycloak-id-token';
-    public USER_REFRESH_TOKEN_COOKIE_NAME: string = 'keycloak-refresh-token';
+    // public USER_TOKENS_COOKIE_NAME: string = 'user-tokens';
+    // public USER_ACCESS_TOKEN_COOKIE_NAME: string = 'keycloak-access-token';
+    // public USER_ID_TOKEN_COOKIE_NAME: string = 'keycloak-id-token';
+    // public USER_REFRESH_TOKEN_COOKIE_NAME: string = 'keycloak-refresh-token';
 
     public DEFAULT_LOG_LEVEL: Level = (PUBLIC_DEFAULT_LOG_LEVEL as Level) || 'debug';
     public PRETTY_LOGS: number = PUBLIC_PRETTY_LOGS ? parseInt(PUBLIC_PRETTY_LOGS) : 0;

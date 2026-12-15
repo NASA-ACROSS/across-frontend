@@ -57,9 +57,10 @@ export const load: PageServerLoad = async ({ url, fetch, cookies }) => {
     console.log('Tokens received:', tokens);
     // TODO: exchange `tokens` for ACROSS tokens via the across-server and set
     // USER_TOKENS_COOKIE_NAME / USER_INFO_COOKIE_NAME like the magic-link flow
-    await SetCookie(cookies, PUBLIC_CONFIG.USER_REFRESH_TOKEN_COOKIE_NAME, tokens.refresh_token);
-    await SetCookie(cookies, PUBLIC_CONFIG.USER_ID_TOKEN_COOKIE_NAME, tokens.id_token);
-    await SetCookie(cookies, PUBLIC_CONFIG.USER_ACCESS_TOKEN_COOKIE_NAME, tokens.access_token);
+    await SetCookie(cookies, PUBLIC_CONFIG.USER_INFO_COOKIE_NAME, tokens.refresh_token);
+    // await SetCookie(cookies, PUBLIC_CONFIG.USER_REFRESH_TOKEN_COOKIE_NAME, tokens.refresh_token);
+    // await SetCookie(cookies, PUBLIC_CONFIG.USER_ID_TOKEN_COOKIE_NAME, tokens.id_token);
+    // await SetCookie(cookies, PUBLIC_CONFIG.USER_ACCESS_TOKEN_COOKIE_NAME, tokens.access_token);
 
     redirect(303, resolve('/'));
 };

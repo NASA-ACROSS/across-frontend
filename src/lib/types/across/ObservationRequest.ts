@@ -25,6 +25,8 @@ interface ProposalInfo {
     id?: string;
 }
 
+export type ObservationRequestStatus = 'pending' | 'accepted' | 'rejected' | 'warning' | 'archived';
+
 export interface Version {
     number?: number;
     id: string;
@@ -62,7 +64,7 @@ export type ObservationRequest = {
     instrument_id: string;
     id: string;
     parent_id: string;
-    status: string;
+    status: ObservationRequestStatus;
     status_reason: string;
     versions: Version[] | null;
 

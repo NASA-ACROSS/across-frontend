@@ -37,7 +37,9 @@
             <ul class="menu menu-xl w-screen dropdown-content bg-primary text-primary-content z-1 -ms-2 pb-5">
                 {#each navItems as header}
                     {#if header.localOnly}
-                        <LocalOnlyRender><MobileHeader {header} /></LocalOnlyRender>
+                        <LocalOnlyRender>
+                            <MobileHeader {header} />
+                        </LocalOnlyRender>
                     {:else}
                         <MobileHeader {header} />
                     {/if}
@@ -57,7 +59,9 @@
         <ul class="menu menu-horizontal px-1 hidden lg:flex lg:items-center">
             {#each navItems as header}
                 {#if header.localOnly}
-                    <LocalOnlyRender><NavHeader {header} /></LocalOnlyRender>
+                    <LocalOnlyRender>
+                        <NavHeader {header} />
+                    </LocalOnlyRender>
                 {:else}
                     <NavHeader {header} />
                 {/if}

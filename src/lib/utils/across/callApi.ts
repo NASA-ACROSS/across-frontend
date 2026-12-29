@@ -4,9 +4,11 @@ import HTTP_CODES from '../HttpCodes';
 import logger from '#lib/logger/index.js';
 import parseErrorResponse from '../error/parseErrorResponse';
 import { CONFIG } from '#config';
+import { PUBLIC_CONFIG } from '#config/config.public.ts';
 
 type CallApiOptions = RequestInit & {
     responseType?: 'json' | 'text' | 'empty';
+    queryParams?: URLSearchParams;
 };
 type JsonResult<T> = { data: T; response: Response };
 type TextResult = { data: string; response: Response };
@@ -82,6 +84,16 @@ export async function callApi<T>(
     options.method = options.method || 'GET';
 
     const url = new URL(`${CONFIG.ACROSS_SERVER_URL}${route}`);
+
+    if (options.queryParams) {
+        // set default page limit when requesting a page if a limit is not provided.
+        if (options.queryParams.get('page') && !options.queryParams.get('page_limit')) {
+            options.queryParams.append('page_limit', String(PUBLIC_CONFIG.DEFAULT_PAGE_LIMIT));
+        }
+
+        const queryString = options.queryParams.toString();
+        if (queryString) url.search = queryString;
+    }
 
     const response = await fetch(url, options);
 

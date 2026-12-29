@@ -50,6 +50,7 @@
 
     function buildHref(newPage: number, params: URLSearchParams): string {
         const newParams = new URLSearchParams(params);
+        ``;
         newParams.set('page', newPage.toString());
         return `?${newParams.toString()}`;
     }
@@ -81,8 +82,8 @@
 
     <a
         data-testid={testId + ':first'}
-        data-sveltekit-noscroll
-        data-sveltekit-preload-data="off"
+        data-sveltekit-reset="false"
+        data-sveltekit-preload-data="false"
         class="btn btn-sm {currentPage == 1 ? 'pointer-events-none cursor-not-allowed' : ''} {isLoading
             ? 'pointer-events-none cursor-wait'
             : ''}"
@@ -92,8 +93,8 @@
 
     <a
         data-testid={testId + ':prev'}
-        data-sveltekit-noscroll
-        data-sveltekit-preload-data="off"
+        data-sveltekit-reset="false"
+        data-sveltekit-preload-data="false"
         class="btn btn-sm {currentPage == 1 ? 'pointer-events-none cursor-not-allowed' : ''} {isLoading
             ? 'pointer-events-none cursor-wait'
             : ''}"
@@ -109,8 +110,8 @@
         {:else}
             <a
                 data-testid={testId + ':currentPage'}
-                data-sveltekit-noscroll
-                data-sveltekit-preload-data="off"
+                data-sveltekit-reset="false"
+                data-sveltekit-preload-data="false"
                 class="btn btn-sm {isLoading ? 'pointer-events-none cursor-wait' : ''}"
                 {href}
                 aria-disabled={isLoading}
@@ -122,8 +123,8 @@
 
     <a
         data-testid={testId + ':next'}
-        data-sveltekit-noscroll
-        data-sveltekit-preload-data="off"
+        data-sveltekit-reset="false"
+        data-sveltekit-preload-data="false"
         class="btn btn-sm {currentPage == totalPages ? 'pointer-events-none cursor-not-allowed' : ''} {isLoading
             ? 'pointer-events-none cursor-wait'
             : ''}"
@@ -133,8 +134,8 @@
 
     <a
         data-testid={testId + ':last'}
-        data-sveltekit-noscroll
-        data-sveltekit-preload-data="off"
+        data-sveltekit-reset="false"
+        data-sveltekit-preload-data="false"
         class="btn btn-sm {currentPage == totalPages ? 'pointer-events-none cursor-not-allowed' : ''} {isLoading
             ? 'pointer-events-none cursor-wait'
             : ''}"

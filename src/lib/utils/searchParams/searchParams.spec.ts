@@ -139,4 +139,38 @@ describe('searchParams', () => {
             });
         });
     });
+
+    describe('transform', () => {
+        it('should convert an object into URLSearchParams', () => {
+            const data = {
+                foo: '123',
+                bar: true,
+                baz: ['a', 'b'],
+            };
+
+            const params = searchParams.transform(data);
+
+            expect(params.toString()).toBe('foo=123&bar=true&baz=a&baz=b');
+        });
+
+        it('should handle empty arrays correctly', () => {
+            const data = {
+                foo: [],
+            };
+
+            const params = searchParams.transform(data);
+
+            expect(params.toString()).toBe('');
+        });
+
+        it.each([
+            [{ foo: undefined }, ''],
+            [{ foo: null }, ''],
+            [{ foo: undefined, bar: 'baz' }, 'bar=baz'],
+        ])('should transform %s', (data, expected) => {
+            const params = searchParams.transform(data);
+
+            expect(params.toString()).toBe(expected);
+        });
+    });
 });

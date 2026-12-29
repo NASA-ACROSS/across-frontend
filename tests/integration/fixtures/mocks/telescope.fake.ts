@@ -1,8 +1,10 @@
-import { type Telescope } from '../../../../src/lib/types/across';
+import { type Telescope } from '#lib/types/across/index.ts';
 import dataBuilder from './dataBuilder';
 
-export default dataBuilder<Telescope>({
-    id: 'telescope-1',
+const telescopeId = crypto.randomUUID();
+
+const buildTelescope = dataBuilder<Telescope>({
+    id: telescopeId,
     name: 'SANDY EYE',
     short_name: 'EYE',
     schedule_cadences: [],
@@ -30,6 +32,24 @@ export default dataBuilder<Telescope>({
                 SURVEY: 'survey',
             },
             is_observation_request_enabled: false,
+            telescope: {
+                id: telescopeId,
+                name: 'SANDY EYE',
+                short_name: 'EYE',
+            },
         },
     ],
 });
+
+export default function fakeTelescope(overrides?: Partial<Telescope>): Telescope {
+    const telescope = buildTelescope(overrides);
+    const { id, name, short_name } = telescope;
+
+    return {
+        ...telescope,
+        instruments: telescope.instruments.map((instrument) => ({
+            ...instrument,
+            telescope: { id, name, short_name },
+        })),
+    };
+}

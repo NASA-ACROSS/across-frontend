@@ -10,6 +10,7 @@ export const load: PageServerLoad = async ({ params, fetch }: RequestEvent) => {
         ids: [params.observationRequestId],
         include_versions: true,
     });
+
     if (!observationRequests?.length) {
         error(404, 'Observation Request Not Found', {
             errorId: crypto.randomUUID(),

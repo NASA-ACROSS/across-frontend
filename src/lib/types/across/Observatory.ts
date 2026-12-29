@@ -10,4 +10,5 @@ export type Observatory = {
     telescopes: ObservatoryTelescope[];
     reference_url: string;
     ephemeris_types: [{ ephemeris_type: string; priority: number; parameters: TLEParameters | JPLParameters }];
+    group: { id: string; name: string; short_name: string };
 };

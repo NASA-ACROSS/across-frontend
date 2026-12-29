@@ -61,6 +61,11 @@
                     href: resolve('ingestion-status'),
                 },
                 {
+                    id: 'observation-requests',
+                    label: 'Observation Requests',
+                    href: resolve('observation-requests'),
+                },
+                {
                     id: 'visibility-calculator',
                     label: 'Visibility Calculator',
                     href: resolve('visibility-calculator'),

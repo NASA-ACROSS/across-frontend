@@ -1,5 +1,10 @@
 export type TelescopeInstrument = {
     id: string;
+    telescope: {
+        id: string;
+        name: string;
+        short_name: string;
+    };
     name: string;
     short_name: string;
     filters: Filter[];

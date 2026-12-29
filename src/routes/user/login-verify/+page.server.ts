@@ -1,7 +1,7 @@
 import { fail, redirect, type ActionFailure } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
 import { RetryAfterRateLimiter } from 'sveltekit-rate-limiter/server';
-import type { LocalUser } from '#lib/types/User/UserCredentialsCookie.js';
+import type { UserCredentialsCookie } from '#lib/types/User/UserCredentialsCookie.js';
 import type { User } from '#lib/types/User/User.js';
 import type { RequestEvent } from './$types';
 import type { FormSubmitResult } from '#lib/types/form/FormSubmitResult.js';
@@ -69,13 +69,14 @@ export const actions = {
         const data = await request.formData();
         const rememberMe = Boolean(data.get('rememberMe'));
 
-        const userId = await UserCredentialsManager.Verify(fetch, verificationToken, cookies, rememberMe);
+        const jwt = await UserCredentialsManager.Verify(fetch, verificationToken, cookies, rememberMe);
 
-        if (!userId) {
+        if (!jwt.sub) {
             logger.error({
                 msg: 'Login-verify failed to decode user id from access token',
                 verificationToken,
             });
+
             return fail(500, {
                 type: 'error',
                 message: 'Failed to login user.',
@@ -85,15 +86,16 @@ export const actions = {
             });
         }
 
-        const { data: user } = await callApi<User>(fetch, `/user/${userId}`, { method: 'GET' });
+        const { data: user } = await callApi<User>(fetch, `/user/${jwt.sub}`, { method: 'GET' });
 
-        const localUser: LocalUser = {
-            id: userId,
+        const localUser: UserCredentialsCookie = {
+            id: jwt.sub,
             first_name: user.first_name,
             last_name: user.last_name,
             username: user.username,
             email: user.email,
-            message: '',
+            scopes: jwt.scopes,
+            groups: jwt.groups ?? [],
         };
 
         await UserCredentialsManager.SetCookie(cookies, PUBLIC_CONFIG.USER_INFO_COOKIE_NAME, localUser, rememberMe);

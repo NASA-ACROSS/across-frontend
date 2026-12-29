@@ -1,22 +1,23 @@
-import type { ObservationRequest } from '#lib/types/across/ObservationRequest.js';
-import type { Paginate } from '#lib/types/Paginate.js';
+import { ObservationRequest } from '#lib/schemas/ObservationRequest/ObservationRequest.schema.ts';
+import { paginate } from '../../schemas/common/Paginate.schema';
 import searchParams from '../searchParams/searchParams';
 import { callApi } from './callApi';
+import * as z from 'zod';
+import type { ObservationRequestReadParams } from '#lib/schemas/index.ts';
 
-type GetObservationRequestParams = {
-    ids?: string[];
-    include_versions?: boolean;
-};
+const PaginatedObservationRequest = paginate(ObservationRequest);
+type PaginatedObservationRequest = z.infer<typeof PaginatedObservationRequest>;
 
 export const getObservationRequests = async (
     fetch: typeof window.fetch,
-    params?: GetObservationRequestParams
-): Promise<Paginate<ObservationRequest>> => {
-    const path = '/observation-request';
-    const qp = searchParams.serialize(params, { ids: 'array' });
-    const route = `${qp.toString() ? `${path}?${qp}` : path}`;
+    params: z.infer<typeof ObservationRequestReadParams> = {}
+): Promise<PaginatedObservationRequest> => {
+    const qp = searchParams.transform(params);
 
-    const { data: observationRequests } = await callApi<Paginate<ObservationRequest>>(fetch, route, { method: 'GET' });
+    const { data: observationRequests } = await callApi<z.infer<PaginatedObservationRequest>>(fetch, '/observation-request', {
+        method: 'GET',
+        queryParams: qp,
+    });
 
-    return observationRequests;
+    return PaginatedObservationRequest.parse(observationRequests);
 };

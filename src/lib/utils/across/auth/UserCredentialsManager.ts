@@ -9,6 +9,8 @@ import { PUBLIC_CONFIG } from '#config/config.public.js';
 import logger from '#lib/logger/index.js';
 import { callApi } from '../callApi';
 
+type ExtendedJwtPayload = JwtPayload & { scopes: string[]; groups: { id: string; scopes: string[] }[] };
+
 export class UserCredentialsManager {
     public static async GetAccessToken(fetch: typeof globalThis.fetch, cookies: Cookies, tokens?: TokensCookie) {
         const { access_token, refresh_token, refreshed } = await JwtRefresher.GetTokens(fetch, tokens);
@@ -31,7 +33,7 @@ export class UserCredentialsManager {
         token: string,
         cookies: Cookies,
         rememberMe: boolean = false
-    ): Promise<string> {
+    ): Promise<ExtendedJwtPayload> {
         const options = {
             method: 'GET',
             headers: {
@@ -48,7 +50,7 @@ export class UserCredentialsManager {
         if (!access_token) throw new Error('Login verification failed to retrieve tokens');
 
         const refreshToken = JwtRefresher.ExtractRefreshToken(response.headers);
-        const decodedToken: JwtPayload = jwtDecode(access_token);
+        const decodedToken = jwtDecode<ExtendedJwtPayload>(access_token);
 
         if (!decodedToken.sub) {
             throw new Error('Login verification failed to decode user information from token');
@@ -65,7 +67,7 @@ export class UserCredentialsManager {
         // after fetching user information from the API
         await this.SetCookie(cookies, PUBLIC_CONFIG.USER_TOKENS_COOKIE_NAME, sessionCookie, rememberMe);
 
-        return decodedToken.sub;
+        return decodedToken;
     }
 
     public static async SetCookie<T>(cookies: Cookies, cookieName: string, cookie: T, rememberMe?: boolean) {

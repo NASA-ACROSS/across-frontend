@@ -1,3 +1,6 @@
+import * as z4 from 'zod/v4/core';
+import * as z from 'zod';
+
 type ParamSource = URLSearchParams | FormData | Record<string, unknown>;
 type ParamType = 'array' | 'string' | 'number' | 'boolean';
 
@@ -113,7 +116,68 @@ const deserialize = <T>(urlParams: URLSearchParams, paramTypes: ParamTypes<T> = 
     }, {} as T);
 };
 
+type QueryData = Record<string, z.util.Literal | z.util.Literal[]>;
+
+const transform = (data?: QueryData): URLSearchParams => {
+    const params = new URLSearchParams();
+
+    if (!data) return params;
+
+    for (const [key, value] of Object.entries(data)) {
+        if (value === undefined || value === null) continue;
+
+        if (Array.isArray(value)) {
+            // Appends repeated keys: ?tags=news&tags=tech
+            value.forEach((item) => params.append(key, String(item)));
+        } else {
+            params.set(key, String(value));
+        }
+    }
+
+    return params;
+};
+
+const unwrap = (schema: z4.$ZodType): z.core.$ZodType => {
+    const def = (schema as z4.$ZodTypes)._zod.def;
+
+    switch (def.type) {
+        case 'optional':
+        case 'nullable':
+        case 'default':
+        case 'prefault':
+        case 'readonly':
+        case 'catch':
+            return unwrap(def.innerType);
+        case 'pipe':
+            return unwrap(def.in);
+        default:
+            return schema;
+    }
+};
+
+const toObject = <S extends z.ZodObject>(params: URLSearchParams, schema: S) => {
+    const obj: Record<string, string | string[]> = {};
+    const shape = schema._zod.def.shape;
+
+    for (const key of new Set(params.keys())) {
+        const field = shape[key] as z.ZodType;
+
+        const values = params.getAll(key);
+        const type = unwrap(field)._zod.def.type;
+
+        if (type === 'array') {
+            obj[key] = values.flatMap((v) => v.split(',')).map((v) => v.trim());
+        } else {
+            obj[key] = values[0];
+        }
+    }
+
+    return obj;
+};
+
 export default {
     serialize,
     deserialize,
+    transform,
+    toObject,
 };

@@ -1,5 +1,20 @@
 {
-    "cSpell.words": ["ciphertext", "ciphertexts", "commitlint", "falsey", "luxon", "MOCKSERVER", "Multimessenger", "pino", "TDAMM"],
+    "cSpell.words": [
+        "ciphertext",
+        "ciphertexts",
+        "commitlint",
+        "falsey",
+        "luxon",
+        "MOCKSERVER",
+        "Multimessenger",
+        "obsreq",
+        "obsreqs",
+        "pino",
+        "stringbool",
+        "superforms",
+        "TDAMM",
+        "uuidv"
+    ],
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.formatOnSave": true,
     "[svelte]": {

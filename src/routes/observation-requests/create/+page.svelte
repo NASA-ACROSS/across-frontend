@@ -143,7 +143,7 @@
                 {#if form?.createdId}
                     <Alert soft={false} type="success">
                         <ArrowButton
-                            href={resolve('/observation-request/[observationRequestId]', { observationRequestId: form.createdId })}
+                            href={resolve('/observation-requests/[observationRequestId]', { observationRequestId: form.createdId })}
                         >
                             Created new observation request: {form.createdId}
                         </ArrowButton>

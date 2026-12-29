@@ -3,18 +3,13 @@
     import Fieldset from '#lib/components/Fieldset.svelte';
     import Page from '#lib/components/Page.svelte';
     import Section from '#lib/components/Section.svelte';
-    import type { Version } from '#lib/types/across/ObservationRequest.js';
-    import type { Telescope } from '#lib/types/across/Telescope.js';
-    import type { PageData } from './$types';
+    import type { Telescope } from '#lib/types/across/Telescope.ts';
     import { prettyUTC } from '#lib/utils/datetime/prettyUTC.js';
     import { goto } from '$app/navigation';
     import { resolve } from '$app/paths';
     import Alert from '#lib/components/Alert.svelte';
-    interface Props {
-        data: PageData;
-    }
 
-    let { data }: Props = $props();
+    let { data } = $props();
 
     let obsReq = $derived(data.observationRequest);
     let versions = $derived(data.observationRequest.versions);
@@ -32,7 +27,7 @@
     );
 
     // fallback for rendering the option list
-    let currentVersion: Version = $derived({
+    let currentVersion = $derived({
         id: obsReq.id,
         number: 1,
         created_on: obsReq.created_on,
@@ -47,14 +42,14 @@
     );
 
     // set selected option to the current version
-    let selectedRevision: Version = $derived(numberedVersions?.find((rev) => obsReq.id == rev.id) || currentVersion);
-    let newestRevision: Version = $derived(numberedVersions[0]);
-    let isOutdatedRevision: boolean = $derived(obsReq.id !== newestRevision.id);
+    let selectedRevision = $derived(numberedVersions?.find((rev) => obsReq.id == rev.id) || currentVersion);
+    let newestRevision = $derived(numberedVersions[0]);
+    let isOutdatedRevision = $derived(obsReq.id !== newestRevision.id);
 
     const navigateRevision = async (event: Event & { currentTarget: HTMLSelectElement }) => {
         if (event?.currentTarget?.value) {
             goto(
-                resolve('/observation-request/[observationRequestId]', {
+                resolve('/observation-requests/[observationRequestId]', {
                     observationRequestId: event.currentTarget.value,
                 }),
                 {
@@ -71,7 +66,7 @@
         <div slot="buttons" class="flex flex-row gap-4">
             <a
                 data-sveltekit-reload
-                href={resolve('/observation-request/[observationRequestId]/edit', { observationRequestId: obsReq?.id })}
+                href={resolve('/observation-requests/[observationRequestId]/edit', { observationRequestId: obsReq?.id })}
             >
                 <button class="btn btn-{isOutdatedRevision ? 'warning' : 'info'} text-xl">
                     <div class="bx bx-edit opacity-80"></div>
@@ -165,7 +160,9 @@
 
             <Fieldset title="Submission Information">
                 <div>
-                    <LabeledValue name="Submitted by" value={obsReq?.submitted_by} />
+                    {#if obsReq?.submitted_by}
+                        <LabeledValue name="Submitted by" value={obsReq?.submitted_by} />
+                    {/if}
                     <LabeledValue name="Submitted at" value={prettyUTC(obsReq.created_on)} />
                 </div>
             </Fieldset>
